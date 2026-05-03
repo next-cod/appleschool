@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sch20mgn.educhel.ru/sitemap.xml
