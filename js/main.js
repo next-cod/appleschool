@@ -1,3 +1,44 @@
+// ===== Intro overlay — zoom-through, pure RAF =====
+(function() {
+  var intro = document.getElementById('pageIntro');
+  if (!intro) return;
+  var num = intro.querySelector('.intro-num');
+  if (!num) return;
+
+  function run(dur, ease, cb, done) {
+    var t0 = performance.now();
+    (function tick(now) {
+      var p = Math.min((now - t0) / dur, 1);
+      cb(ease(p));
+      if (p < 1) requestAnimationFrame(tick);
+      else if (done) done();
+    })(t0);
+  }
+
+  function quartOut(t) { return 1 - Math.pow(1 - t, 4); }
+  function quadIn(t)   { return t * t; }
+
+  // 1. Появление: масштаб 1.18→1.0 + opacity 0→1 за 750ms
+  run(750, quartOut, function(v) {
+    num.style.opacity = v;
+    num.style.transform = 'scale(' + (1.18 - 0.18 * v) + ')';
+  }, function() {
+
+    // 2. Держим 500ms
+    setTimeout(function() {
+      intro.style.pointerEvents = 'none';
+
+      // 3. Уход: overlay тает + лёгкий zoom вперёд за 700ms
+      run(700, quadIn, function(v) {
+        intro.style.opacity = 1 - v;
+        num.style.transform = 'scale(' + (1 + 0.06 * v) + ')';
+      }, function() {
+        intro.remove();
+      });
+    }, 500);
+  });
+})();
+
 // ===== Apple-style interactions =====
 document.addEventListener('DOMContentLoaded', () => {
   // Бургер-меню
